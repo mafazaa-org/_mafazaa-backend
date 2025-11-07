@@ -5,6 +5,9 @@ import { ChatService } from './services/chat.service';
 import { ChatRepository } from './repositories/chat.repository';
 import { Chat, ChatSchema } from './entities/chat.entity';
 import { Message, MessageSchema } from './entities/message.entity';
+import { MessageController } from './message.controller';
+import { MessageRepository } from './repositories/message.repository';
+import { MessageService } from './services/message.service';
 
 @Module({
 	imports: [
@@ -13,8 +16,8 @@ import { Message, MessageSchema } from './entities/message.entity';
 			{ name: Message.name, schema: MessageSchema },
 		]),
 	],
-	controllers: [ChatController],
-	providers: [ChatService, ChatRepository],
-	exports: [ChatService],
+	controllers: [ChatController, MessageController],
+	providers: [ChatService, ChatRepository, MessageRepository, MessageService],
+	exports: [ChatService, MessageService],
 })
 export class ChatModule {}

@@ -2,7 +2,6 @@ import {
 	Controller,
 	Get,
 	Post,
-	Patch,
 	Delete,
 	Body,
 	Param,
@@ -10,8 +9,6 @@ import {
 } from '@nestjs/common';
 import { ChatService } from './services/chat.service';
 import { ChatCreateDto } from './dtos/chat.create.dto';
-import { CreateMessageDto } from './dtos/message.create.dto';
-import { UpdateMessageDto } from './dtos/message.update.dto';
 
 @Controller('chats')
 export class ChatController {
@@ -35,33 +32,15 @@ export class ChatController {
 		return this.chatService.getChatsByUser(userId);
 	}
 
+	// GET /chats/:id - get chat by id
+	@Get(':id')
+	getChatById(@Param('id') chatId: string) {
+		return this.chatService.getChatById(chatId);
+	}
+
 	// DELETE /chats/:id - delete a chat
 	@Delete(':id')
 	delete(@Param('id') id: string) {
 		return this.chatService.deleteChat(id);
-	}
-
-	// POST /chats/:id/messages - send message in chat
-	@Post(':id/messages')
-	sendMessage(
-		@Param('id') id: string,
-		@Body() createMessageDto: CreateMessageDto,
-	) {
-		return this.chatService.sendMessage(id, createMessageDto);
-	}
-
-	// PATCH /chats/:chatId/messages/:messageId - edit message
-	@Patch(':chatId/messages/:messageId')
-	editMessage(
-		@Param('messageId') messageId: string,
-		@Body() updateMessageDto: UpdateMessageDto,
-	) {
-		return this.chatService.editMessage(messageId, updateMessageDto);
-	}
-
-	// GET /chats/:id/messages - get all messages in a chat
-	@Get(':id/messages')
-	getMessagesByChat(@Param('id') chatId: string) {
-		return this.chatService.getMessagesByChat(chatId);
 	}
 }
