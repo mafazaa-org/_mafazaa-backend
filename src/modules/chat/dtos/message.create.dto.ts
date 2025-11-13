@@ -1,0 +1,5 @@
+export class CreateMessageDto {
+	chatId: string;
+	text: string;
+	sender: string;
+}
