@@ -3,7 +3,7 @@ import { Document } from 'mongoose';
 
 @Schema()
 export class Chat extends Document {
-	@Prop({ required: true })
+	@Prop({ required: true, unique: true })
 	userId: string;
 
 	@Prop({ default: Date.now })
