@@ -11,6 +11,7 @@ import {
 import { MessageService } from './services/message.service';
 import { CreateMessageDto } from './dtos/message.create.dto';
 import { UpdateMessageDto } from './dtos/message.update.dto';
+import { IsObjectIdPipe } from '@nestjs/mongoose';
 
 @Controller('messages')
 export class MessageController {
@@ -18,28 +19,51 @@ export class MessageController {
 
 	// POST /messages - send message in chat
 	@Post('')
-	sendMessage(@Body() createMessageDto: CreateMessageDto) {
-		return this.messageService.sendMessage(createMessageDto);
+	async sendMessage(@Body() createMessageDto: CreateMessageDto) {
+		const message = await this.messageService.sendMessage(createMessageDto);
+		return {
+			success: true,
+			message: 'Message is created successfully',
+			data: message,
+		};
 	}
 
 	// PATCH /messages/:id - edit a message
 	@Patch(':id')
-	editMessage(
-		@Param('id') messageId: string,
+	async editMessage(
+		@Param('id', IsObjectIdPipe) messageId: string,
 		@Body() updateMessageDto: UpdateMessageDto,
 	) {
-		return this.messageService.editMessage(messageId, updateMessageDto);
+		const message = await this.messageService.editMessage(
+			messageId,
+			updateMessageDto,
+		);
+		return {
+			success: true,
+			message: 'Message is updated successfully',
+			data: message,
+		};
 	}
 
 	// GET /messages?chatId=<chatId> - get all messages in a chat
 	@Get()
-	getMessagesByChat(@Query('chatId') chatId: string) {
-		return this.messageService.getMessagesByChatId(chatId);
+	async getMessagesByChat(@Query('chatId') chatId: string) {
+		const messages = await this.messageService.getMessagesByChatId(chatId);
+		return {
+			success: true,
+			message: 'Message is read successfully',
+			data: messages,
+		};
 	}
 
 	// DELETE /messages/:id - delete a message
 	@Delete(':id')
-	deleteMessage(@Param('id') messageId: string) {
-		return this.messageService.deleteMessage(messageId);
+	async deleteMessage(@Param('id', IsObjectIdPipe) messageId: string) {
+		const message = await this.messageService.deleteMessage(messageId);
+		return {
+			success: true,
+			message: 'Message is deleted successfully',
+			data: message,
+		};
 	}
 }
