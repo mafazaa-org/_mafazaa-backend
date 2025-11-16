@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, ObjectId } from 'mongoose';
-import { UsersRoles } from 'src/common';
+import { UsersRoles } from '../../../common';
 
 @Schema()
 export class User extends Document {
