@@ -15,6 +15,7 @@ export class AuthService {
     const newUser = await this.userService.create({
       name: guestName,
       role: 'client',
+      isGuest: true
     });
     const payload = {
       sub: newUser._id,
