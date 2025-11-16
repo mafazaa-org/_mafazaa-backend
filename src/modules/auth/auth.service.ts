@@ -10,12 +10,16 @@ export class AuthService {
     private readonly userService: UserService,
   ) {}
 
-  signupAsGuest() {
+  async signupAsGuest(): Promise<string> {
     const guestName = `guest-${randomUUID()}`;
-    const newUser = this.userService.create({
+    const newUser = await this.userService.create({
       name: guestName,
       role: 'client',
     });
-    return this.jwtService.sign(newUser, { expiresIn: '2Y' });
+    const payload = {
+      sub: newUser._id,
+      role: newUser.role
+    }
+    return this.jwtService.sign(payload);
   }
 }

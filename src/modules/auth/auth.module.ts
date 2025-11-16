@@ -6,7 +6,7 @@ import { UserModule } from '../user/user.module';
 import { JwtGuard } from './guards/guest.guard';
 
 @Module({
-  providers: [AuthService, JwtGuard],
+  providers: [AuthService],
   controllers: [AuthController],
   imports: [JwtModule.register({ secret: process.env.secret }), UserModule],
   exports: [JwtGuard]
