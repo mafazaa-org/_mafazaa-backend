@@ -10,7 +10,7 @@ export class User extends Document {
 	@Prop({ required: true })
 	role: UsersRoles;
 
-	@Prop({ required: true })
+	@Prop({ default: false })
 	isGuest: boolean;
 }
 
