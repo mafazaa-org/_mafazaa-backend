@@ -18,7 +18,7 @@ export class ChatService {
 	}
 
 	async getChatById(id: string): Promise<FlattenMaps<Chat>> {
-		const chat = await this.chatRepository.findChatById(id);
+		const chat = await this.chatRepository.findOne({id});
 		if (!chat) throw new ChatNotFoundException(id);
 		return chat;
 	}
@@ -31,5 +31,17 @@ export class ChatService {
 		const chat = await this.chatRepository.delete(chatId);
 		if (!chat) throw new ChatNotFoundException(chatId);
 		return chat;
+	}
+
+	async getOrCreate(userId: string) : Promise<FlattenMaps<Chat>>{
+		let chat : any = await this.chatRepository.findByUserId(userId)
+		if (!chat) chat = await this.chatRepository.createChat({
+			userId,
+		})
+		return {...chat, unreadCount: 0}
+	}
+
+	async getChatsWhichContainMessages(){
+		return await this.chatRepository.findWhichContainMessages()
 	}
 }
