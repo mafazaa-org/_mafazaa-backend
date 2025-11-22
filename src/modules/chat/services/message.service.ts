@@ -45,12 +45,24 @@ export class MessageService {
 	async getMessagesByChatId(chatId: string): Promise<FlattenMaps<Message>[]> {
 		const chat = await this.chatRepository.findChatById(chatId);
 		if (!chat) throw new ChatNotFoundException(chatId);
-		return this.messageRepository.findMessagesByChatId(chatId);
+		const messages = await this.messageRepository.findMessagesByChatId(chatId);
+		this.messageRepository.markAsRead('client')
+		return messages
 	}
 
 	async deleteMessage(messageId: string): Promise<FlattenMaps<Message>> {
 		const message = await this.messageRepository.deleteMessage(messageId);
 		if (!message) throw new MessageNotFoundException(messageId);
 		return message;
+	}
+
+	async getManyByUserId(userId: string){
+		const chat = await this.chatRepository.findOne({userId});
+		if (!chat) {
+			await this.chatRepository.createChat({userId})
+			return []};
+		const messages = await this.messageRepository.findMessagesByChatId(chat._id.toString());
+		this.messageRepository.markAsRead('admin')
+		return messages
 	}
 }
