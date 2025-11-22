@@ -16,20 +16,21 @@ export class ChatController {
 	constructor(private readonly chatService: ChatService) {}
 
 	// POST /chats - create a new chat
-	@Post()
-	async create(@Body() dto: ChatCreateDto) {
-		const chat = await this.chatService.createChat(dto);
-		return {
-			success: true,
-			message: 'Chat is created successfully',
-			data: chat,
-		};
-	}
+	// @Post()
+	// async create(@Body() dto: ChatCreateDto) {
+	// 	const chat = await this.chatService.createChat(dto);
+	// 	return {
+	// 		success: true,
+	// 		message: 'Chat is created successfully',
+	// 		data: chat,
+	// 	};
+	// }
 
 	// GET /chats - get all chats
+	// admin
 	@Get()
 	async getAllChats() {
-		const chats = await this.chatService.getAllChats();
+		const chats = await this.chatService.getChatsWhichContainMessages();
 		return {
 			success: true,
 			message: 'Chats are read successfully',
@@ -38,9 +39,10 @@ export class ChatController {
 	}
 
 	// GET /chats/me - get all chats of user
+	// client
 	@Get('me')
 	async getChatsByUser(@Query('userId', IsObjectIdPipe) userId: string) {
-		const chat = await this.chatService.getChatsByUser(userId);
+		const chat = await this.chatService.getOrCreate(userId);
 		return {
 			success: true,
 			message: 'Chat is read successfully',
@@ -59,14 +61,15 @@ export class ChatController {
 		};
 	}
 
+
 	// DELETE /chats/:id - delete a chat
-	@Delete(':id')
-	async delete(@Param('id', IsObjectIdPipe) id: string) {
-		const chat = await this.chatService.deleteChat(id);
-		return {
-			success: true,
-			message: 'Chat is deleted successfully',
-			data: chat,
-		};
-	}
+	// @Delete(':id')
+	// async delete(@Param('id', IsObjectIdPipe) id: string) {
+	// 	const chat = await this.chatService.deleteChat(id);
+	// 	return {
+	// 		success: true,
+	// 		message: 'Chat is deleted successfully',
+	// 		data: chat,
+	// 	};
+	// }
 }
