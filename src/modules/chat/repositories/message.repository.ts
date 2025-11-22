@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { FlattenMaps, Model } from 'mongoose';
+import { FlattenMaps, Model, Types } from 'mongoose';
 import { Message } from '../entities/message.entity';
 import { CreateMessageDto } from '../dtos/message.create.dto';
+import { MessageSenderEnum } from 'src/common';
 
 @Injectable()
 export class MessageRepository {
@@ -55,5 +56,13 @@ export class MessageRepository {
 		messageId: string,
 	): Promise<FlattenMaps<Message> | null> {
 		return this.messageModel.findByIdAndDelete(messageId).lean().exec();
+	}
+
+	async markAsRead(messagesOf: 'client' | 'admin') : Promise<null>{
+		this.messageModel.updateMany(
+			{ sender: messagesOf, isRead: false },
+			{ isRead: true },
+		);
+		return null
 	}
 }
