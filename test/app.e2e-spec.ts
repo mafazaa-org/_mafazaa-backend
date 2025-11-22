@@ -127,6 +127,7 @@ describe('AppController (e2e)', () => {
 					.expect(200)
 					.expect((res) => {
 						expect(res.body.data._id).toEqual(chatId);
+						console.log(res.body.data)
 					});
 			});
 			it('Get chat by not existing id', () => {
@@ -197,6 +198,15 @@ describe('AppController (e2e)', () => {
 					});
 			});
 		});
+		it('Get chat by id', () => {
+				return request(server)
+					.get('/chats/' + chatId)
+					.expect(200)
+					.expect((res) => {
+						expect(res.body.data._id).toEqual(chatId);
+						console.log(res.body.data)
+					});
+			});
 	});
 
 	describe('Delete Routes', () => {

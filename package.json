@@ -18,7 +18,8 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "npx dotenv -e .env.test.local -- jest --config ./test/jest-e2e.json --detectOpenHandles -w ",
-    "g": "node ./scripts/generate-module.mjs"
+    "g": "node ./scripts/generate-module.mjs",
+    "test:int": "npx dotenv -e .env.test.local -- jest --config ./jest-int.json -i --watch"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.8",
