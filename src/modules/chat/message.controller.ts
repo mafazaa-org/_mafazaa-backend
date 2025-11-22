@@ -29,21 +29,21 @@ export class MessageController {
 	}
 
 	// PATCH /messages/:id - edit a message
-	@Patch(':id')
-	async editMessage(
-		@Param('id', IsObjectIdPipe) messageId: string,
-		@Body() updateMessageDto: UpdateMessageDto,
-	) {
-		const message = await this.messageService.editMessage(
-			messageId,
-			updateMessageDto,
-		);
-		return {
-			success: true,
-			message: 'Message is updated successfully',
-			data: message,
-		};
-	}
+	// @Patch(':id')
+	// async editMessage(
+	// 	@Param('id', IsObjectIdPipe) messageId: string,
+	// 	@Body() updateMessageDto: UpdateMessageDto,
+	// ) {
+	// 	const message = await this.messageService.editMessage(
+	// 		messageId,
+	// 		updateMessageDto,
+	// 	);
+	// 	return {
+	// 		success: true,
+	// 		message: 'Message is updated successfully',
+	// 		data: message,
+	// 	};
+	// }
 
 	// GET /messages?chatId=<chatId> - get all messages in a chat
 	@Get()
@@ -56,14 +56,24 @@ export class MessageController {
 		};
 	}
 
-	// DELETE /messages/:id - delete a message
-	@Delete(':id')
-	async deleteMessage(@Param('id', IsObjectIdPipe) messageId: string) {
-		const message = await this.messageService.deleteMessage(messageId);
+	@Get('me')
+	async getMyMessages(@Query('chatId') chatId: string) {
+		const messages = await this.messageService.getManyByUserId(chatId);
 		return {
 			success: true,
-			message: 'Message is deleted successfully',
-			data: message,
+			message: 'Message is read successfully',
+			data: messages,
 		};
 	}
+
+	// DELETE /messages/:id - delete a message
+	// @Delete(':id')
+	// async deleteMessage(@Param('id', IsObjectIdPipe) messageId: string) {
+	// 	const message = await this.messageService.deleteMessage(messageId);
+	// 	return {
+	// 		success: true,
+	// 		message: 'Message is deleted successfully',
+	// 		data: message,
+	// 	};
+	// }
 }
