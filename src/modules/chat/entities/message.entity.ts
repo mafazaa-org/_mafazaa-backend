@@ -15,6 +15,9 @@ export class Message extends Document {
 	@Prop({ default: false })
 	isEdited: boolean;
 
+	@Prop({ default: false })
+	isRead: boolean;
+
 	@Prop({ default: Date.now })
 	createdAt: Date;
 
