@@ -1,10 +1,13 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document } from 'mongoose';
+import mongoose, { Document } from 'mongoose';
+import { Message } from './message.entity';
+import { User } from '../../user/entities/user.entity';
 
 @Schema()
 export class Chat extends Document {
-	@Prop({ required: true, unique: true })
-	userId: string;
+	@Prop({type: mongoose.Schema.Types.ObjectId, ref: 'User', unique: false
+	} )
+	userId : User;
 
 	@Prop({ default: Date.now })
 	createdAt: Date;
