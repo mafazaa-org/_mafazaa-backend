@@ -57,8 +57,8 @@ export class MessageController {
 	}
 
 	@Get('me')
-	async getMyMessages(@Query('chatId') chatId: string) {
-		const messages = await this.messageService.getManyByUserId(chatId);
+	async getMyMessages(@Req() req) {
+		const messages = await this.messageService.getManyByUserId(req.user.sub);
 		return {
 			success: true,
 			message: 'Message is read successfully',
