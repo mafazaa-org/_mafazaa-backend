@@ -33,4 +33,8 @@ export class UserService {
     if (!user) throw new UserNotFoundException(id);
     return user;
   }
+
+  async findMany(filters){
+    return this.repo.findManyByFilters({name: filters.name})
+  }
 }
