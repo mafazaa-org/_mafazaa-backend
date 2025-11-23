@@ -8,6 +8,9 @@ import { Message, MessageSchema } from './entities/message.entity';
 import { MessageController } from './message.controller';
 import { MessageRepository } from './repositories/message.repository';
 import { MessageService } from './services/message.service';
+import { AuthModule } from '../auth/auth.module';
+import { RoleGuard } from '../auth/guards/role.guard';
+import { JwtGuard } from '../auth/guards/jwt.guard';
 
 @Module({
 	imports: [
@@ -15,9 +18,15 @@ import { MessageService } from './services/message.service';
 			{ name: Chat.name, schema: ChatSchema },
 			{ name: Message.name, schema: MessageSchema },
 		]),
+		AuthModule,
 	],
 	controllers: [ChatController, MessageController],
-	providers: [ChatService, ChatRepository, MessageRepository, MessageService],
+	providers: [
+		ChatService,
+		ChatRepository,
+		MessageRepository,
+		MessageService,
+	],
 	exports: [ChatService, MessageService],
 })
 export class ChatModule {}
