@@ -41,8 +41,8 @@ export class ChatController {
 	// GET /chats/me - get all chats of user
 	// client
 	@Get('me')
-	async getChatsByUser(@Query('userId', IsObjectIdPipe) userId: string) {
-		const chat = await this.chatService.getOrCreate(userId);
+	async getChatsByUser(@Req() req) {
+		const chat = await this.chatService.getOrCreate(req.user.sub);
 		return {
 			success: true,
 			message: 'Chat is read successfully',
