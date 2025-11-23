@@ -9,8 +9,7 @@ export class ChatRepository {
 	constructor(@InjectModel(Chat.name) private chatModel: Model<Chat>) {}
 
 	async createChat(data: ChatCreateDto): Promise<Chat> {
-		const newChat = new this.chatModel(data);
-		return newChat.save();
+		return (await this.chatModel.create({ data, userId: new Types.ObjectId(data.userId) })).toObject();
 	}
 
 	async findAllChats(): Promise<FlattenMaps<Chat>[]> {
@@ -35,7 +34,7 @@ export class ChatRepository {
 	): Promise<FlattenMaps<Chat> | null> {
 		let newFilter = { ...filters } as any;
 		if (filters.id) {
-			newFilter.id = new Types.ObjectId(filters.id);
+			newFilter._id = new Types.ObjectId(filters.id);
 		}
 		const pipline = [{ $match: newFilter }] as any;
 		if (populateMessages)
