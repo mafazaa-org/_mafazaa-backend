@@ -31,4 +31,10 @@ export class UserRepository {
   async delete(id: string): Promise<FlattenMaps<User> | null> {
     return this.model.findByIdAndDelete(id).lean().exec();
   }
+
+  async findManyByFilters(
+    filters
+  ){
+    return this.model.find(filters).lean().exec()
+  }
 }
