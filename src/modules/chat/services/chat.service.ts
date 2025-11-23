@@ -3,7 +3,7 @@ import { ChatRepository } from '../repositories/chat.repository';
 import { ChatNotFoundException } from '../exceptions/chat.exceptions';
 import { ChatCreateDto } from '../dtos/chat.create.dto';
 import { Chat } from '../entities/chat.entity';
-import { FlattenMaps } from 'mongoose';
+import { FlattenMaps, Types } from 'mongoose';
 
 @Injectable()
 export class ChatService {
@@ -17,11 +17,11 @@ export class ChatService {
 		return this.chatRepository.findAllChats();
 	}
 
-	async getChatById(id: string): Promise<FlattenMaps<Chat>> {
-		const chat = await this.chatRepository.findOne({id});
-		if (!chat) throw new ChatNotFoundException(id);
-		return chat;
-	}
+	// async getChatById(id: string): Promise<FlattenMaps<Chat>> {
+	// 	const chat = await this.chatRepository.findOne({id});
+	// 	if (!chat) throw new ChatNotFoundException(id);
+	// 	return chat;
+	// }
 
 	async getChatsByUser(userId: string): Promise<FlattenMaps<Chat>[]> {
 		return this.chatRepository.findChatsByUserId(userId);
@@ -33,15 +33,18 @@ export class ChatService {
 		return chat;
 	}
 
-	async getOrCreate(userId: string) : Promise<FlattenMaps<Chat>>{
-		let chat : any = await this.chatRepository.findByUserId(userId)
-		if (!chat) chat = await this.chatRepository.createChat({
-			userId,
-		})
-		return {...chat, unreadCount: 0}
+	async getOrCreate(userId: string): Promise<FlattenMaps<Chat>> {
+		let chat: any = await this.chatRepository.findByUserId(userId);
+		if (!chat) {
+			chat = await this.chatRepository.createChat({
+				userId,
+			});
+			return { ...chat, unreadCount: 0 };
+		}
+		return chat;
 	}
 
-	async getChatsWhichContainMessages(){
-		return await this.chatRepository.findWhichContainMessages()
+	async getChatsWhichContainMessages() {
+		return await this.chatRepository.findWhichContainMessages();
 	}
 }
