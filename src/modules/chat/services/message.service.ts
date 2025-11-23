@@ -57,7 +57,7 @@ export class MessageService {
 	}
 
 	async getManyByUserId(userId: string){
-		const chat = await this.chatRepository.findOne({userId});
+		const chat = await this.chatRepository.findByUserId(userId);
 		if (!chat) {
 			await this.chatRepository.createChat({userId})
 			return []};
