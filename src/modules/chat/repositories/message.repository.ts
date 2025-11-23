@@ -22,7 +22,7 @@ export class MessageRepository {
 		chatId: string,
 	): Promise<FlattenMaps<Message>[]> {
 		return this.messageModel
-			.find({ chatId })
+			.find({ chatId: new Types.ObjectId(chatId) })
 			.sort({ createdAt: 1 })
 			.lean()
 			.exec();
@@ -58,11 +58,10 @@ export class MessageRepository {
 		return this.messageModel.findByIdAndDelete(messageId).lean().exec();
 	}
 
-	async markAsRead(messagesOf: 'client' | 'admin') : Promise<null>{
+	async markAsRead(messagesOf: 'client' | 'admin'){
 		this.messageModel.updateMany(
 			{ sender: messagesOf, isRead: false },
 			{ isRead: true },
-		);
-		return null
+		).exec();
 	}
 }
