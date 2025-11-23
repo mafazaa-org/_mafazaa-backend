@@ -7,17 +7,24 @@ import {
 	Body,
 	Param,
 	Query,
+	UseGuards,
+	Req,
 } from '@nestjs/common';
 import { MessageService } from './services/message.service';
 import { CreateMessageDto } from './dtos/message.create.dto';
 import { UpdateMessageDto } from './dtos/message.update.dto';
 import { IsObjectIdPipe } from '@nestjs/mongoose';
+import { Roles } from '../../common/decorators';
+import { JwtGuard } from '../auth/guards/jwt.guard';
+import { RoleGuard } from '../auth/guards/role.guard'
 
+@UseGuards(JwtGuard, RoleGuard)
 @Controller('messages')
 export class MessageController {
 	constructor(private readonly messageService: MessageService) {}
 
 	// POST /messages - send message in chat
+	@Roles('admin', 'client')
 	@Post('')
 	async sendMessage(@Body() createMessageDto: CreateMessageDto) {
 		const message = await this.messageService.sendMessage(createMessageDto);
@@ -46,6 +53,7 @@ export class MessageController {
 	// }
 
 	// GET /messages?chatId=<chatId> - get all messages in a chat
+	@Roles('admin')
 	@Get()
 	async getMessagesByChat(@Query('chatId') chatId: string) {
 		const messages = await this.messageService.getMessagesByChatId(chatId);
@@ -56,6 +64,7 @@ export class MessageController {
 		};
 	}
 
+	@Roles('client')
 	@Get('me')
 	async getMyMessages(@Req() req) {
 		const messages = await this.messageService.getManyByUserId(req.user.sub);
