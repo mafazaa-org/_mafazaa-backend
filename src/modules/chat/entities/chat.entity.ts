@@ -7,7 +7,7 @@ import { User } from '../../user/entities/user.entity';
 export class Chat extends Document {
 	@Prop({type: mongoose.Schema.Types.ObjectId, ref: 'User', unique: false
 	} )
-	userId : User;
+	userId : mongoose.Schema.Types.ObjectId;
 
 	@Prop({ default: Date.now })
 	createdAt: Date;
