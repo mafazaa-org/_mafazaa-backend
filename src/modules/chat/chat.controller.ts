@@ -21,17 +21,6 @@ import { RoleGuard } from '../auth/guards/role.guard';
 export class ChatController {
 	constructor(private readonly chatService: ChatService) {}
 
-	// POST /chats - create a new chat
-	// @Post()
-	// async create(@Body() dto: ChatCreateDto) {
-	// 	const chat = await this.chatService.createChat(dto);
-	// 	return {
-	// 		success: true,
-	// 		message: 'Chat is created successfully',
-	// 		data: chat,
-	// 	};
-	// }
-
 	// GET /chats - get all chats
 	@Roles('admin')
 	@Get()
@@ -64,18 +53,6 @@ export class ChatController {
 	// 	return {
 	// 		success: true,
 	// 		message: 'Chat is read successfully',
-	// 		data: chat,
-	// 	};
-	// }
-
-
-	// DELETE /chats/:id - delete a chat
-	// @Delete(':id')
-	// async delete(@Param('id', IsObjectIdPipe) id: string) {
-	// 	const chat = await this.chatService.deleteChat(id);
-	// 	return {
-	// 		success: true,
-	// 		message: 'Chat is deleted successfully',
 	// 		data: chat,
 	// 	};
 	// }
