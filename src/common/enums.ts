@@ -6,3 +6,7 @@ export enum MessageSenderEnum {
 	CLIENT = 'client',
 	ADMIN = 'admin',
 }
+
+export enum SignupMethodsEnum {
+	GUEST = 'guest'
+}
