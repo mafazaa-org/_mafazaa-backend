@@ -1,0 +1,181 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { INestApplication, Logger, ValidationPipe } from '@nestjs/common';
+import supertest, * as request from 'supertest';
+import { App } from 'supertest/types';
+import { AppModule } from './../src/app.module';
+import { User } from '../src/modules/user/entities/user.entity';
+import { getConnectionToken, MongooseModule } from '@nestjs/mongoose';
+import { JwtService } from '@nestjs/jwt';
+
+describe('AppController (e2e)', () => {
+	let app: INestApplication<App>;
+	let server: App;
+	let connection;
+	let userId;
+	let chatId;
+	let messageId;
+	let adminToken;
+	let guestToken;
+
+	beforeAll(async () => {
+		const moduleFixture: TestingModule = await Test.createTestingModule({
+			imports: [AppModule],
+		}).compile();
+
+		app = moduleFixture.createNestApplication();
+		app.useGlobalPipes(
+			new ValidationPipe({
+				whitelist: true,
+			}),
+		);
+
+		// generate amdin token
+		adminToken = await app.get(JwtService).sign({
+			sub: 'any id',
+			role: 'admin',
+		});
+
+		connection = app.get(getConnectionToken());
+		const collections = connection.collections;
+		for (const key of Object.keys(collections)) {
+			collections[key].deleteMany({});
+		}
+		server = app.getHttpServer();
+		await app.init();
+	});
+
+	describe('User signup as guest', () => {
+		it('should return token when signup as guest', () => {
+			return request(server)
+				.post('/auth/signup?by=guest')
+				.expect((res) => {
+					expect(res.body.token).not.toBeUndefined();
+					guestToken = res.body.token;
+				});
+		});
+	});
+	describe('Auth Module', () => {
+		describe('Chat Module', () => {
+			it('should throw forbidden when access chats without admin token', () => {
+				return request(server).get('/chats').expect(403);
+			});
+			it('should throw forbidden when access chats with user token', () => {
+				return request(server)
+					.get('/chats')
+					.auth(guestToken, { type: 'bearer' })
+					.expect(403);
+			});
+			it('should throw forbidden when access user chat without user token', () => {
+				return request(server).get('/chats/me').expect(403);
+			});
+			it('should throw forbidden when access user chat with admin token', () => {
+				return request(server)
+					.get('/chats/me')
+					.auth(adminToken, { type: 'bearer' })
+					.expect(403);
+			});
+		});
+	});
+	describe('User fetch his chat', () => {
+		it('should return chat summary when fetch own chat', () => {
+			return request(server)
+				.get('/chats/me')
+				.auth(guestToken, { type: 'bearer' })
+				.expect((res) => {
+					expect(res.body.data._id).not.toBeUndefined();
+					expect(res.body.data.unreadCount).toEqual(0);
+					chatId = res.body.data._id;
+				});
+		});
+	});
+	describe('Chat Module / Admin', () => {
+		describe('Active chats', () => {
+			it('should return empty list when get active chats', () => {
+				return request(server)
+					.get('/chats')
+					.auth(adminToken, { type: 'bearer' })
+					.expect((res) => {
+						expect(res.body.success).toBeTruthy;
+						expect(res.body.data).toHaveLength(0);
+					});
+			});
+			it('should return list contains one chat when get active chats', async () => {
+				await request(server)
+					.post('/messages')
+					.auth(guestToken, { type: 'bearer' })
+					.send({
+						sender: 'client',
+						text: 'hello I am client',
+						chatId,
+					});
+				return request(server)
+					.get('/chats')
+					.auth(adminToken, { type: 'bearer' })
+					.expect((res) => {
+						expect(res.body.success).toBeTruthy;
+						expect(res.body.data).toHaveLength(1);
+					});
+			});
+		});
+		describe('Chats summary', () => {
+			it('should unreadCount equal 1 when client send message', () => {
+				return request(server)
+					.get('/chats')
+					.auth(adminToken, { type: 'bearer' })
+					.expect((res) => {
+						expect(res.body.success).toBeTruthy();
+						expect(res.body.data).toHaveLength(1);
+						expect(res.body.data[0].unreadCount).toEqual(1);
+					});
+			});
+			it('should unreadCount equal 0 when admin read messages', async () => {
+				await request(server)
+					.get(`/messages?chatId=${chatId}`)
+					.auth(adminToken, { type: 'bearer' });
+				return await request(server)
+					.get('/chats')
+					.auth(adminToken, { type: 'bearer' })
+					.expect((res) => {
+						expect(res.body.success).toBeTruthy();
+						expect(res.body.data).toHaveLength(1);
+						expect(res.body.data[0].unreadCount).toEqual(0);
+					});
+			});
+		});
+	});
+	describe('Chat Module / User', () => {
+		describe('Chats summary', () => {
+			it('should unreadCount equal 1 when admin send message', async () => {
+				await request(server)
+					.post('/messages')
+					.auth(adminToken, { type: 'bearer' })
+					.send({
+						sender: 'admin',
+						text: 'hello I am admin',
+						chatId,
+					});
+				return await request(server)
+					.get('/chats/me')
+					.auth(guestToken, { type: 'bearer' })
+					.expect((res) => {
+						expect(res.body.success).toBeTruthy();
+						expect(res.body.data).not.toBeUndefined();
+						expect(res.body.data.unreadCount).toEqual(1);
+					});
+			});
+			it('should unreadCount equal 0 when user read messages', async () => {
+				await request(server)
+					.get(`/messages/me`)
+					.auth(guestToken, { type: 'bearer' });
+				return request(server)
+					.get('/chats/me')
+					.auth(guestToken, { type: 'bearer' })
+					.expect((res) => {
+						expect(res.body.success).toBeTruthy();
+						expect(res.body.data).not.toBeUndefined();
+						expect(res.body.data.unreadCount).toEqual(0);
+					});
+			});
+		});
+	});
+});

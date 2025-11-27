@@ -2,7 +2,7 @@ import { Body, Controller, ParseEnumPipe, Post, Query } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { AuthResponseDto } from './dtos/response.dto';
-import { SignupMethodsEnum } from 'src/common';
+import { SignupMethodsEnum } from '../../common';
 import { loginDto } from './dtos/login.dto';
 
 @Controller('auth')

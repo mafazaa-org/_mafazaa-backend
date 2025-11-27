@@ -1,7 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ApiProperty } from '@nestjs/swagger';
 import { Document, Schema as MongooseSchema } from 'mongoose';
-import { MessageSenderEnum } from 'src/common';
+import { MessageSenderEnum } from '../../../common';
 
 @Schema()
 export class Message extends Document {
