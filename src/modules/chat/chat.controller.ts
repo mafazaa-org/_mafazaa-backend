@@ -44,7 +44,7 @@ export class ChatController {
 	@ApiBearerAuth()
 	@Roles('admin')
 	@Get()
-	async getAllChats() {
+	async getChatsWhichContainMessages() {
 		const chats = await this.chatService.getChatsWhichContainMessages();
 		return {
 			success: true,

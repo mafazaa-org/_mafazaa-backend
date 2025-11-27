@@ -19,8 +19,8 @@ export class MessageService {
 	) {}
 
 	async sendMessage(createMessageDto: CreateMessageDto): Promise<Message> {
-		const chat = await this.chatRepository.findChatById(
-			createMessageDto.chatId,
+		const chat = await this.chatRepository.findOne(
+			{_id : createMessageDto.chatId},
 		);
 		if (!chat) throw new ChatNotFoundException(createMessageDto.chatId);
 		return this.messageRepository.createMessage(createMessageDto);
@@ -43,7 +43,7 @@ export class MessageService {
 	}
 
 	async getMessagesByChatId(chatId: string): Promise<FlattenMaps<Message>[]> {
-		const chat = await this.chatRepository.findChatById(chatId);
+		const chat = await this.chatRepository.findOne({_id: chatId});
 		if (!chat) throw new ChatNotFoundException(chatId);
 		const messages = await this.messageRepository.findMessagesByChatId(chatId);
 		this.messageRepository.markAsRead('client')
@@ -57,9 +57,9 @@ export class MessageService {
 	}
 
 	async getManyByUserId(userId: string){
-		const chat = await this.chatRepository.findByUserId(userId);
+		const chat = await this.chatRepository.findOne({userId});
 		if (!chat) {
-			await this.chatRepository.createChat({userId})
+			await this.chatRepository.create({userId})
 			return []};
 		const messages = await this.messageRepository.findMessagesByChatId(chat._id.toString());
 		this.messageRepository.markAsRead('admin')
