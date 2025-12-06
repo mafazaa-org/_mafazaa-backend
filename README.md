@@ -54,7 +54,7 @@ $ npm run start:prod
 
 You can find swagger api documentation when you run app through this URL:
 ```bash
-http://localhost:3333/api-doc
+http://localhost:3000/api-doc
 ```
 
 ## Run tests
