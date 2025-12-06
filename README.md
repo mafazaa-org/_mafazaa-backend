@@ -30,6 +30,12 @@
 ```bash
 $ npm install
 ```
+## Environment variables
+
+```bash
+db_url="mongodb url"
+secret="secret for encode jwt"
+```
 
 ## Compile and run the project
 
