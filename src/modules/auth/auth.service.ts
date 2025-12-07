@@ -11,7 +11,7 @@ export class AuthService {
 		private readonly userService: UserService,
 	) {}
 
-	async signupAsGuest(): Promise<string> {
+	async signupAsGuest() {
 		const guestName = `guest-${randomUUID()}`;
 		const newUser = await this.userService.create({
 			name: guestName,
@@ -22,7 +22,11 @@ export class AuthService {
 			sub: (newUser._id as any).toString(),
 			role: newUser.role,
 		};
-		return this.jwtService.sign(payload);
+		const token = this.jwtService.sign(payload);
+		return {
+			token,
+			...newUser
+		}
 	}
 
 	async loginAsAdmin(loginAsAdminDto) {

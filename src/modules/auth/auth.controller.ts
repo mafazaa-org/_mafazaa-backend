@@ -1,9 +1,20 @@
-import { Body, Controller, ParseEnumPipe, Post, Query } from '@nestjs/common';
+import {
+	Body,
+	Controller,
+	Get,
+	ParseEnumPipe,
+	Post,
+	Query,
+	Req,
+	UseGuards,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { AuthResponseDto } from './dtos/response.dto';
 import { SignupMethodsEnum } from '../../common';
 import { loginDto } from './dtos/login.dto';
+import { JwtGuard } from './guards/jwt.guard';
+import { SignupAsGuestResponseDto } from './dtos/signup-as-guest.response.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -15,7 +26,7 @@ export class AuthController {
 	@ApiResponse({
 		status: 200,
 		description: 'user signed up successfully',
-		type: AuthResponseDto,
+		type: SignupAsGuestResponseDto,
 	})
 	@ApiQuery({
 		name: 'by',
@@ -27,9 +38,11 @@ export class AuthController {
 	@Post('signup')
 	async signup(@Query('by', new ParseEnumPipe(SignupMethodsEnum)) method) {
 		if (method == 'guest') {
-			const token = await this.authService.signupAsGuest();
+			const data = await this.authService.signupAsGuest();
 			return {
-				token,
+				success: true,
+				message: 'User signed up successfully',
+				data,
 			};
 		}
 	}
