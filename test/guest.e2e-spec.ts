@@ -49,8 +49,8 @@ describe('AppController (e2e)', () => {
 			return request(server)
 				.post('/auth/signup?by=guest')
 				.expect((res) => {
-					expect(res.body.token).not.toBeUndefined();
-					guestToken = res.body.token;
+					expect(res.body.data.token).not.toBeUndefined();
+					guestToken = res.body.data.token;
 				});
 		});
 	});
