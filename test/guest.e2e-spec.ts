@@ -75,6 +75,27 @@ describe('AppController (e2e)', () => {
 					.expect(403);
 			});
 		});
+		describe('User Module', () => {
+			it('should throw forbidden when access all users without admin token', () => {
+				return request(server).get('/users').expect(403);
+			});
+			it('should throw forbidden when access all users with user token', () => {
+				return request(server)
+					.get('/users')
+					.auth(guestToken, { type: 'bearer' })
+					.expect(403);
+			});
+			it('should throw forbidden when access user without user token', () => {
+				return request(server).get('/users/any-id').expect(403);
+			});
+			// it('should return user when user access own data with user token', () => {
+			// 	console.log(userId)
+			// 	return request(server)
+			// 		.get(`/users/${userId}`)
+			// 		.auth(guestToken, { type: 'bearer' })
+			// 		.expect(403);
+			// });
+		});
 	});
 	describe('User fetch his chat', () => {
 		it('should return chat summary when fetch own chat', () => {
