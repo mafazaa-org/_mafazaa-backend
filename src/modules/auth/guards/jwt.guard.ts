@@ -19,7 +19,6 @@ export class JwtGuard implements CanActivate {
 		const token = header.split(' ')[1];
     if (!token) throw new UnauthorizedException('JWT not provided')
 		try {
-  console.log('entered')
 			this.jwtService.verify(token);
 			const payload = this.jwtService.decode(token)
       req['user'] = payload
