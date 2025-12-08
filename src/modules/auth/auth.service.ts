@@ -1,8 +1,9 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UserService } from '../user/services/user.service';
-import { hash, compare, genSalt } from 'bcrypt';
+import { compare } from 'bcrypt';
 import { randomUUID } from 'crypto';
+import { IUserFromToken } from '../user/interfaces/user.interface';
 
 @Injectable()
 export class AuthService {
@@ -25,20 +26,24 @@ export class AuthService {
 		const token = this.jwtService.sign(payload);
 		return {
 			token,
-			...newUser
-		}
+			...newUser,
+		};
 	}
 
 	async loginAsAdmin(loginAsAdminDto) {
-		const [user] = (await this.userService.findMany({
+		const [admin] = (await this.userService.findMany({
 			name: loginAsAdminDto.name,
 		})) as any;
-		if (!user) throw new BadRequestException('Wrong credentials');
-		const isValid = await compare(loginAsAdminDto.password, user.password);
+		if (!admin) throw new BadRequestException('Wrong credentials');
+		const isValid = await compare(loginAsAdminDto.password, admin.password);
 		if (!isValid) throw new BadRequestException('Wrong credentials');
-		return this.jwtService.sign({
-			sub: user._id,
+		const token = this.jwtService.sign({
+			sub: admin._id,
 			role: 'admin',
 		});
+		return {
+			token,
+			...admin,
+		};
 	}
 }

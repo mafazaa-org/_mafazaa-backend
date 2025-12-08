@@ -50,9 +50,9 @@ export class AuthController {
 	@ApiOperation({
 		summary: 'log in for existing user',
 	})
-  @ApiBody({
-    type: loginDto
-  })
+	@ApiBody({
+		type: loginDto,
+	})
 	@ApiResponse({
 		status: 200,
 		description: 'user signed up successfully',
@@ -64,9 +64,11 @@ export class AuthController {
 	})
 	@Post('/login')
 	async login(@Body() loginDto: loginDto) {
-		const token = await this.authService.loginAsAdmin(loginDto);
+		const data = await this.authService.loginAsAdmin(loginDto);
 		return {
-			token,
+			success: true,
+			message: 'Admin logged in successfully',
+			data,
 		};
 	}
 }
