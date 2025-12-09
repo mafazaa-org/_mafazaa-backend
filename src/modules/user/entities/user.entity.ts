@@ -12,6 +12,9 @@ export class User extends Document {
 
 	@Prop({ default: false })
 	isGuest: boolean;
+
+	@Prop({required: false})
+	password: string
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
