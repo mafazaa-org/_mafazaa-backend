@@ -6,6 +6,8 @@ import { AppModule } from './../src/app.module';
 import { User } from '../src/modules/user/entities/user.entity';
 import { getConnectionToken, MongooseModule } from '@nestjs/mongoose';
 import { JwtService } from '@nestjs/jwt';
+import { UserRepository } from '../src/modules/user/repositories/user.repository';
+import { hash } from 'bcrypt';
 
 describe('AppController (e2e)', () => {
 	let app: INestApplication<App>;
@@ -16,6 +18,8 @@ describe('AppController (e2e)', () => {
 	let messageId;
 	let adminToken;
 	let guestToken;
+	let admin;
+	let adminId;
 
 	beforeAll(async () => {
 		const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -40,6 +44,15 @@ describe('AppController (e2e)', () => {
 		for (const key of Object.keys(collections)) {
 			collections[key].deleteMany({});
 		}
+		// create admin
+		admin = {
+			name: 'ahmed',
+			password: 'ahmedahmed',
+			role: 'admin',
+		};
+		({ id: adminId } = await app
+			.get(UserRepository)
+			.create({ ...admin, password: await hash(admin.password, 10) }));
 		server = app.getHttpServer();
 		await app.init();
 	});
@@ -95,6 +108,30 @@ describe('AppController (e2e)', () => {
 			// 		.auth(guestToken, { type: 'bearer' })
 			// 		.expect(403);
 			// });
+		});
+		describe('Admin login', () => {
+			it('should login when send correct admin credentials', () => {
+				return request(server)
+					.post('/auth/login')
+					.send(admin)
+					.expect(201)
+					.expect((res) => {
+						expect(res.body.data.token).not.toBeUndefined();
+						expect(res.body.data.name).toEqual(admin.name);
+					});
+			});
+			it('should throw bad request when send wrong admin name', () => {
+				return request(server)
+					.post('/auth/login')
+					.send({...admin, name: 'thisiswrongname'})
+					.expect(400)
+			});
+			it('should throw bad request when send wrong admin password', () => {
+				return request(server)
+					.post('/auth/login')
+					.send({...admin, password: 'thisiswrongpassword'})
+					.expect(400)
+			});
 		});
 	});
 	describe('User fetch his chat', () => {
