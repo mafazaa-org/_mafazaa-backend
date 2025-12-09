@@ -10,7 +10,7 @@ export class UserRepository {
 
   async create(data: Partial<IUser>): Promise<User> {
     const created = new this.model(data);
-    return created.save();
+    return (await created.save()).toObject();
   }
 
   async findAll(): Promise<FlattenMaps<User>[]> {
