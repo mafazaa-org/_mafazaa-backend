@@ -12,13 +12,11 @@ import { User, UserSchema } from '../user/entities/user.entity';
 	providers: [AuthService, RoleGuard, JwtGuard],
 	controllers: [AuthController],
 	imports: [
-    MongooseModule.forFeature([
-      {name: User.name, schema: UserSchema},
-    ]),
+		MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
 		JwtModule.register({
 			secret: process.env.secret || 'afkdjfoiewfiodkafnvlkcxdk',
 		}),
-    forwardRef(() => UserModule),
+		forwardRef(() => UserModule),
 	],
 	exports: [JwtGuard, RoleGuard, JwtModule],
 })
