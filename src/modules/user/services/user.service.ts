@@ -26,7 +26,7 @@ export class UserService {
 	}
 
 	async update(id: string, data: Partial<IUser>, user: IUserFromToken) {
-    if (user.role == UsersRoles.CLIENT && user.sub != id)
+		if (user.role == UsersRoles.CLIENT && user.sub != id)
 			throw new ForbiddenException('Forbidden resource');
 		const updatedData = await this.repo.update(id, data);
 		if (!updatedData) throw new UserNotFoundException(id);
@@ -41,5 +41,9 @@ export class UserService {
 
 	async findMany(filters) {
 		return this.repo.findManyByFilters({ name: filters.name });
+	}
+
+	async findUnique(filters: { _id: string } | { name: string }) {
+		return this.repo.findUnique(filters);
 	}
 }
