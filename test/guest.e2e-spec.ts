@@ -64,6 +64,7 @@ describe('AppController (e2e)', () => {
 				.expect((res) => {
 					expect(res.body.data.token).not.toBeUndefined();
 					guestToken = res.body.data.token;
+					userId = res.body.data._id
 				});
 		});
 	});
@@ -101,13 +102,13 @@ describe('AppController (e2e)', () => {
 			it('should throw forbidden when access user without user token', () => {
 				return request(server).get('/users/any-id').expect(403);
 			});
-			// it('should return user when user access own data with user token', () => {
-			// 	console.log(userId)
-			// 	return request(server)
-			// 		.get(`/users/${userId}`)
-			// 		.auth(guestToken, { type: 'bearer' })
-			// 		.expect(403);
-			// });
+			it('should return user when user access own data with user token', () => {
+				console.log(userId)
+				return request(server)
+					.get(`/users/${userId}`)
+					.auth(guestToken, { type: 'bearer' })
+					.expect(200);
+			});
 		});
 		describe('Admin login', () => {
 			it('should login when send correct admin credentials', () => {
