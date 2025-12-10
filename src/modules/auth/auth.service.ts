@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UserService } from '../user/services/user.service';
 import { compare } from 'bcrypt';
@@ -45,5 +45,14 @@ export class AuthService {
 			token,
 			...admin,
 		};
+	}
+
+	async getUserFromToken(user: IUserFromToken) {
+		const userData: any = await this.userService.findUnique({
+			_id: user.sub,
+		});
+		if (!userData) throw new NotFoundException('User not found')
+		if (userData.password) delete userData.password;
+		return userData;
 	}
 }
