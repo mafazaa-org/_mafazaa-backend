@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-export class ResponseDto<T> {
+export abstract class ResponseDto {
 	@ApiProperty({
 		type: 'boolean',
 		example: 'true',
@@ -13,7 +13,7 @@ export class ResponseDto<T> {
 	message: string;
 
 	@ApiProperty({
-		description: 'data',
+		description: 'Data of the response',
 	})
-	data: T;
+	data;
 }

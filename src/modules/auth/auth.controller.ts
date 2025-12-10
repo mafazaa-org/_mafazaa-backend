@@ -10,11 +10,10 @@ import {
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
-import { AuthResponseDto } from './dtos/response.dto';
 import { SignupMethodsEnum } from '../../common';
-import { loginDto } from './dtos/login.dto';
+import { loginDto, LoginResponseDto } from './dtos/login.dto';
 import { JwtGuard } from './guards/jwt.guard';
-import { SignupAsGuestResponseDto } from './dtos/signup-as-guest.response.dto';
+import { SignupResponseDto } from './dtos/signup.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -26,7 +25,7 @@ export class AuthController {
 	@ApiResponse({
 		status: 200,
 		description: 'user signed up successfully',
-		type: SignupAsGuestResponseDto,
+		type: SignupResponseDto,
 	})
 	@ApiQuery({
 		name: 'by',
@@ -56,7 +55,7 @@ export class AuthController {
 	@ApiResponse({
 		status: 200,
 		description: 'user signed up successfully',
-		type: AuthResponseDto,
+		type: LoginResponseDto,
 	})
 	@ApiResponse({
 		status: 400,
