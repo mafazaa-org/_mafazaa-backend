@@ -33,12 +33,6 @@ describe('AppController (e2e)', () => {
 			}),
 		);
 
-		// generate amdin token
-		adminToken = await app.get(JwtService).sign({
-			sub: 'any id',
-			role: 'admin',
-		});
-
 		connection = app.get(getConnectionToken());
 		const collections = connection.collections;
 		for (const key of Object.keys(collections)) {
@@ -50,9 +44,18 @@ describe('AppController (e2e)', () => {
 			password: 'ahmedahmed',
 			role: 'admin',
 		};
-		({ id: adminId } = await app
+		({ _id: adminId } = await app
 			.get(UserRepository)
 			.create({ ...admin, password: await hash(admin.password, 10) }));
+		adminId = adminId.toString();
+		
+		// generate admin token
+		console.log(adminId);
+		adminToken = await app.get(JwtService).sign({
+			sub: adminId,
+			role: 'admin',
+		});
+		
 		server = app.getHttpServer();
 		await app.init();
 	});
