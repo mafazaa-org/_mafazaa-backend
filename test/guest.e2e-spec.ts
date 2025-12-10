@@ -48,14 +48,14 @@ describe('AppController (e2e)', () => {
 			.get(UserRepository)
 			.create({ ...admin, password: await hash(admin.password, 10) }));
 		adminId = adminId.toString();
-		
+
 		// generate admin token
 		console.log(adminId);
 		adminToken = await app.get(JwtService).sign({
 			sub: adminId,
 			role: 'admin',
 		});
-		
+
 		server = app.getHttpServer();
 		await app.init();
 	});
@@ -67,7 +67,7 @@ describe('AppController (e2e)', () => {
 				.expect((res) => {
 					expect(res.body.data.token).not.toBeUndefined();
 					guestToken = res.body.data.token;
-					userId = res.body.data._id
+					userId = res.body.data._id;
 				});
 		});
 	});
@@ -112,35 +112,61 @@ describe('AppController (e2e)', () => {
 				return request(server).get('/users/any-id').expect(401);
 			});
 			it('should return user when user access own data with user token', () => {
-				console.log(userId)
 				return request(server)
 					.get(`/users/${userId}`)
 					.auth(guestToken, { type: 'bearer' })
 					.expect(200);
 			});
 		});
-		describe('Admin login', () => {
-			it('should login when send correct admin credentials', () => {
-				return request(server)
-					.post('/auth/login')
-					.send(admin)
-					.expect(201)
-					.expect((res) => {
-						expect(res.body.data.token).not.toBeUndefined();
-						expect(res.body.data.name).toEqual(admin.name);
-					});
+		describe('Auth Conroller', () => {
+			describe('Admin login', () => {
+				it('should login when send correct admin credentials', () => {
+					return request(server)
+						.post('/auth/login')
+						.send(admin)
+						.expect(201)
+						.expect((res) => {
+							expect(res.body.data.token).not.toBeUndefined();
+							expect(res.body.data.name).toEqual(admin.name);
+						});
+				});
+				it('should throw bad request when send wrong admin name', () => {
+					return request(server)
+						.post('/auth/login')
+						.send({ ...admin, name: 'thisiswrongname' })
+						.expect(400);
+				});
+				it('should throw bad request when send wrong admin password', () => {
+					return request(server)
+						.post('/auth/login')
+						.send({ ...admin, password: 'thisiswrongpassword' })
+						.expect(400);
+				});
 			});
-			it('should throw bad request when send wrong admin name', () => {
-				return request(server)
-					.post('/auth/login')
-					.send({...admin, name: 'thisiswrongname'})
-					.expect(400)
-			});
-			it('should throw bad request when send wrong admin password', () => {
-				return request(server)
-					.post('/auth/login')
-					.send({...admin, password: 'thisiswrongpassword'})
-					.expect(400)
+			describe('/auth/me route', () => {
+				it('should return admin profile when send Jwt token in authorization header', () => {
+					return request(server)
+						.get('/auth/me')
+						.auth(adminToken, { type: 'bearer' })
+						.expect(200)
+						.expect((res) => {
+							expect(res.body.data._id).toEqual(adminId);
+							expect(res.body.data.password).toBeUndefined();
+						});
+				});
+				it('should return guest profile when send Jwt token in authorization header', () => {
+					return request(server)
+						.get('/auth/me')
+						.auth(guestToken, { type: 'bearer' })
+						.expect(200)
+						.expect((res) => {
+							expect(res.body.data._id).toEqual(userId);
+							expect(res.body.data.password).toBeUndefined();
+						});
+				});
+				it('should throw unauthorized when not send Jwt token in authorization header', () => {
+					return request(server).get('/auth/me').expect(401);
+				});
 			});
 		});
 	});
