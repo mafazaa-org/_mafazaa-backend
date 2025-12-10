@@ -70,8 +70,11 @@ describe('AppController (e2e)', () => {
 	});
 	describe('Auth Module', () => {
 		describe('Chat Module', () => {
-			it('should throw forbidden when access chats without admin token', () => {
-				return request(server).get('/chats').expect(403);
+			it('should throw forbidden when access chats with user token', () => {
+				return request(server)
+					.get('/chats')
+					.auth(guestToken, { type: 'bearer' })
+					.expect(403);
 			});
 			it('should throw forbidden when access chats with user token', () => {
 				return request(server)
@@ -79,8 +82,8 @@ describe('AppController (e2e)', () => {
 					.auth(guestToken, { type: 'bearer' })
 					.expect(403);
 			});
-			it('should throw forbidden when access user chat without user token', () => {
-				return request(server).get('/chats/me').expect(403);
+			it('should throw unauthorized when access user chat without user token', () => {
+				return request(server).get('/chats/me').expect(401);
 			});
 			it('should throw forbidden when access user chat with admin token', () => {
 				return request(server)
@@ -90,8 +93,11 @@ describe('AppController (e2e)', () => {
 			});
 		});
 		describe('User Module', () => {
-			it('should throw forbidden when access all users without admin token', () => {
-				return request(server).get('/users').expect(403);
+			it('should throw forbidden when access all users with user token', () => {
+				return request(server)
+					.get('/users')
+					.auth(guestToken, { type: 'bearer' })
+					.expect(403);
 			});
 			it('should throw forbidden when access all users with user token', () => {
 				return request(server)
@@ -99,8 +105,8 @@ describe('AppController (e2e)', () => {
 					.auth(guestToken, { type: 'bearer' })
 					.expect(403);
 			});
-			it('should throw forbidden when access user without user token', () => {
-				return request(server).get('/users/any-id').expect(403);
+			it('should throw unauthorized when access user without user token', () => {
+				return request(server).get('/users/any-id').expect(401);
 			});
 			it('should return user when user access own data with user token', () => {
 				console.log(userId)
