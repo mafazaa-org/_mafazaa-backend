@@ -71,4 +71,15 @@ export class AuthController {
 			data,
 		};
 	}
+
+	@UseGuards(JwtGuard)
+	@Get('me')
+	async getCurrentLoggedInUser(@Req() req) {
+		const data = await this.authService.getUserFromToken(req.user);
+		return {
+			success: true,
+			message: 'User is authenticated successfully',
+			data,
+		};
+	}
 }
