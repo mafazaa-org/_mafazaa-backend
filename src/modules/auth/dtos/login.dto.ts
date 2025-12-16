@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, MaxLength, MinLength } from 'class-validator';
-import { ResponseDto } from 'src/common/dtos';
+import { ResponseDto } from '../../../common/dtos';
 import { UserWithTokenDto } from './auth.dto';
 
 export class loginDto {

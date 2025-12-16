@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { UsersRoles } from 'src/common';
+import { UsersRoles } from '../../../common';
 
 export class UserDataDto {
 	@ApiProperty({

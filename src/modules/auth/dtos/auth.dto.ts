@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { UserDataDto } from 'src/modules/user/dtos/user.dto';
+import { UserDataDto } from '../../../modules/user/dtos/user.dto';
 
 export class UserWithTokenDto extends UserDataDto {
 	@ApiProperty({
