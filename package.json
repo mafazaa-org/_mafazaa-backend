@@ -22,7 +22,7 @@
     "test:int": "npx dotenv -e .env.test.local -- jest --config ./jest-int.json -i --watch"
   },
   "dependencies": {
-    "@nestjs/common": "^11.1.8",
+    "@nestjs/common": "^11.1.17",
     "@nestjs/config": "^4.0.2",
     "@nestjs/core": "^11.1.8",
     "@nestjs/jwt": "^11.0.1",
